@@ -14,5 +14,4 @@
   transition:opacity .3s; }
 .holo:not(.ativo) .h-glow { opacity:0; }
 
-.pr { display:flex; justify-content:space-between; gap:12px; font-size:12px; padding:2px 0; border-bottom:1px dashed #ffffff22; } .pr span { opacity:.65; }
-.tg { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; } .tg i { font-style:normal; font-size:10.5px; padding:2px 7px; border-radius:10px; background:#ffffff1c; }
+.pr { display:flex; justify-content:space-between; gap:12px; font-size:12px; padding:2px 0; border-bottom:1px dashed color-mix(in srgb, currentColor 25%, transparent); } .pr span { opacity:.65; }

@@ -13,6 +13,7 @@
   #app { display:flex; flex-direction:column; height:100%; }
   header { display:flex; align-items:center; gap:10px; padding:10px 12px 6px; } header h1 { flex:1; }
   h1 { margin:0; font-size:15px; letter-spacing:.06em; text-transform:uppercase; }
+  h2.sub { margin:4px 0 8px; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
   #papel { font-size:11px; color:var(--muted); }
   #principal { flex:1; min-height:0; overflow:auto; padding:0 12px 8px; }
   [hidden] { display:none !important; }
@@ -21,6 +22,7 @@
   button:hover { filter:brightness(1.2); }
   button.p { background:var(--acc); } button.ok { background:var(--ok); } button.bad { background:var(--bad); } button.on { background:var(--ok); }
   input, select, textarea { width:100%; font-family:inherit; padding:7px; border-radius:6px; border:1px solid #444b66; background:#14171f; color:var(--text); font-size:13px; }
+  input[type=color] { padding:2px; height:32px; }
   label { display:block; margin:8px 0 3px; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
 
   .abas { display:flex; gap:6px; margin:4px 0 8px; }
@@ -32,12 +34,12 @@
   .thumb { width:52px; height:52px; border-radius:8px; background:#14171f; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
   .thumb img { max-width:100%; max-height:100%; }
   .thumb.vz { cursor:default; color:var(--muted); font-size:10px; }
-  .info b { display:block; font-size:14px; } .info small { color:var(--muted); }
+  .info b { display:block; font-size:14px; } .info small { color:var(--muted); display:block; }
   .acoes { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px; }
   .desc { grid-column:1 / -1; max-height:110px; overflow:auto; font-size:12.5px; line-height:1.45; color:#cfd2e2; background:#14171f; border-radius:6px; padding:7px 8px; }
 
-  #form { background:var(--card); border-radius:10px; padding:10px; }
-  #form h2 { margin:0 0 4px; font-size:14px; }
+  .caixa { background:var(--card); border-radius:10px; padding:10px; }
+  .caixa h2 { margin:0 0 4px; font-size:14px; }
   .linha { display:flex; gap:8px; } .linha > div { flex:1; }
   #desc-ed { min-height:84px; max-height:160px; overflow:auto; padding:8px; border-radius:6px; border:1px solid #444b66; background:#14171f; line-height:1.45; outline:none; }
   #desc-ed:empty::before { content:attr(data-ph); color:#6a7090; }
@@ -48,12 +50,19 @@
   .btns { display:flex; flex-wrap:wrap; gap:6px; } .btns.fim { margin-top:12px; justify-content:flex-end; }
   small.dica { display:block; margin-top:5px; color:var(--muted); font-size:11px; line-height:1.4; }
 
+  .cp { display:grid; grid-template-columns:1fr 1.4fr auto; gap:6px; margin-bottom:6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; }
+  .chips button { background:#14171f; border:1px dashed var(--line); font-weight:500; color:var(--muted); padding:4px 8px; }
+  details { margin-top:8px; } summary { cursor:pointer; color:var(--muted); font-size:12px; padding:4px 0; }
+  .tedit .checks { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; text-transform:none; font-size:12px; }
+  .tedit .checks input { width:auto; vertical-align:middle; }
+
+  .espaco { background:var(--card); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:12px; line-height:1.5; }
+  .barra-esp { height:6px; background:#14171f; border-radius:3px; overflow:hidden; margin:6px 0; } .barra-esp i { display:block; height:100%; }
+  .espaco ul { margin:6px 0 0; padding-left:16px; color:var(--muted); font-size:11px; }
+
   #toast { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); background:#000d; color:#fff; padding:8px 14px; border-radius:20px; font-size:12px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:9; max-width:90%; text-align:center; }
   #toast.v { opacity:1; }
-
-  .pers { background:var(--card); border-radius:10px; padding:8px; margin-bottom:8px; }
-  .pers h3 { margin:0 0 6px; font-size:13px; display:flex; gap:6px; align-items:center; } .pers h3 span { flex:1; }
-  .lin { display:flex; align-items:center; gap:6px; padding:5px 0 5px 6px; margin-top:5px; background:#14171f55; border-radius:6px; } .lin .info { flex:1; } .lin button { padding:3px 8px; }
 </style>
 </head>
 <body>
@@ -65,9 +74,8 @@
     <div id="gm" hidden>
       <div class="abas">
         <button id="aba-banco" class="sel">Banco</button>
-        <button id="aba-lista" title="Itens liberados para todos os jogadores">Mesa</button>
-        <button id="aba-pers">Personagens</button>
-        <button id="aba-cfg" title="Configurar tipos e raridades" style="flex:0 0 42px">⚙</button>
+        <button id="aba-lista" title="Registro dos itens encontrados recentemente, visível para todos os jogadores">Achados</button>
+        <button id="aba-cfg" title="Configurações" style="flex:0 0 42px">⚙</button>
       </div>
 
       <div id="v-banco">
@@ -76,7 +84,6 @@
             <input id="busca" placeholder="Buscar item...">
             <button class="p" id="novo">+ Novo item</button>
           </div>
-          <select id="alvo" style="margin-bottom:8px"></select>
           <div id="bancoLista"></div>
           <div class="btns" style="margin-top:6px">
             <button id="exp">Exportar backup</button>
@@ -86,35 +93,26 @@
           <small class="dica">Os itens ficam salvos neste navegador. Exporte um backup de vez em quando.</small>
         </div>
 
-        <div id="form" hidden>
+        <div id="form" class="caixa" hidden>
           <h2 id="form-titulo">Novo item</h2>
+          <small class="dica" id="form-dica" hidden></small>
           <label>Nome</label>
           <input id="f-nome" maxlength="80">
           <label>Descrição</label>
           <div class="tb"><button id="negrito" type="button"><b>B</b> Negrito</button></div>
           <div id="desc-ed" contenteditable="true" data-ph="O que o item faz... (selecione um trecho e clique em Negrito)"></div>
           <div class="linha">
-            <div><label>Tipo</label><select id="f-tipo"></select></div>
-            <div><label>Raridade</label><select id="f-rar"></select></div>
-          </div>
-          <div class="linha">
+            <div><label>Quantidade</label><input id="f-qtd" type="number" min="1" step="1" value="1"></div>
             <div><label>Peso</label><input id="f-peso" type="number" min="0" step="0.5" value="1"></div>
-            <div><label>Qtd.</label><input id="f-qtd" type="number" min="1" step="1" value="1"></div>
-            <div><label>Valor</label><input id="f-valor" maxlength="30" placeholder="ex.: 50 PO"></div>
           </div>
-          <label>Propriedades (uma por linha — Nome: valor)</label>
-          <textarea id="f-props" rows="3" placeholder="Dano: 1d8&#10;Alcance: 9 m"></textarea>
-          <div class="linha">
-            <div><label>Tags (separe por vírgula)</label><input id="f-tags" placeholder="mágico, duas mãos"></div>
-            <div style="flex:0 0 84px"><label>Ícone</label><input id="f-ico" maxlength="4" placeholder="🗡️"></div>
-          </div>
-          <div class="linha">
-            <div><label>Contador (ex.: Munição, Cargas)</label><input id="f-rot" maxlength="20"></div>
-            <div style="flex:0 0 80px"><label>Máx.</label><input id="f-max" type="number" min="0" value="0"></div>
-          </div>
-          <label style="display:flex;gap:8px;align-items:center;text-transform:none"><input id="f-sec" type="checkbox" style="width:auto"> Item secreto: os jogadores só veem “não identificado” até você revelar</label>
-          <label>Notas do mestre (só você vê)</label>
+          <label>Campos personalizados (opcionais)</label>
+          <div id="campos"></div>
+          <div class="chips" id="chips"></div>
+          <button id="campo-add" type="button" style="margin-top:6px">+ Campo em branco</button>
+          <datalist id="sug"></datalist>
+          <label>Nota do mestre (só você vê)</label>
           <textarea id="f-notas" rows="2"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;text-transform:none"><input id="f-sec" type="checkbox" style="width:auto"> Item secreto: os jogadores só veem “não identificado” até você revelar</label>
           <label>Imagem</label>
           <div class="imgrow">
             <div id="prev">sem imagem</div>
@@ -127,6 +125,12 @@
           </div>
           <input id="f-url" placeholder="ou cole o link (https://...) de uma imagem" style="margin-top:8px">
           <small class="dica">“Enviar imagem nova” manda o arquivo para a sua biblioteca do Owlbear. Depois clique em “Biblioteca Owlbear” e escolha a imagem enviada.</small>
+          <label>Aparência deste item</label>
+          <select id="f-tema"></select>
+          <div id="f-tema-box" hidden>
+            <details><summary>Ajustar cores, fontes e efeitos</summary><div id="f-tema-ed"></div></details>
+            <div class="btns" style="margin-top:8px"><button id="f-prev" type="button">Pré-visualizar anúncio</button></div>
+          </div>
           <div class="btns fim">
             <button id="f-cancel" type="button">Cancelar</button>
             <button id="f-save" type="button" class="ok">Salvar item</button>
@@ -134,36 +138,21 @@
         </div>
       </div>
 
-      <div id="v-lista" hidden><div id="gmLista"></div></div>
-      <div id="v-pers" hidden>
-        <div class="barra"><input id="p-nome" placeholder="Nome do personagem" maxlength="40"><button class="p" id="p-add">+ Personagem</button></div>
-        <div id="persLista"></div>
-      </div>
+      <div id="v-lista" hidden><div id="espaco" class="espaco"></div><div id="gmLista"></div></div>
+
       <div id="v-cfg" hidden>
-        <div id="form">
+        <div class="caixa">
           <h2>Configuração</h2>
-          <label>Modelo pronto</label><select id="c-preset"></select>
-          <label>Tipos de item (um por linha)</label><textarea id="c-tipos" rows="5"></textarea>
-          <label>Raridades / categorias (uma por linha: Nome #cor)</label><textarea id="c-rar" rows="5"></textarea>
+          <label>Campos sugeridos (um por linha)</label><textarea id="c-sug" rows="6"></textarea>
+          <small class="dica">Aparecem como atalhos “+ Dano”, “+ Preço”… ao criar um item. Os campos de cada item continuam livres.</small>
           <label>Duração do anúncio (segundos)</label><input id="c-dur" type="number" min="3" max="60">
           <div class="btns fim"><button id="c-save" type="button" class="ok">Salvar configuração</button></div>
         </div>
-        <div class="pers" style="margin-top:10px">
-          <h3><span>Tema do anúncio</span></h3>
+        <div class="caixa" style="margin-top:10px">
+          <h2>Tema padrão da mesa</h2>
+          <small class="dica">Vale para todos os itens que não tiverem aparência própria (ela é escolhida no formulário do item).</small>
           <label>Modelo ou tema salvo</label><select id="t-sel"></select>
-          <div class="linha">
-            <div><label>Fundo</label><input id="t-bg" type="color"></div><div><label>Fundo 2</label><input id="t-bg2" type="color"></div>
-            <div><label>Texto</label><input id="t-txt" type="color"></div><div><label>Destaque</label><input id="t-acc" type="color"></div>
-          </div>
-          <div class="linha"><div><label>Fonte do título</label><select id="t-ft"></select></div><div><label>Fonte do texto</label><select id="t-fd"></select></div></div>
-          <div class="linha">
-            <div><label>Moldura</label><select id="t-mol"><option value="nenhuma">nenhuma</option><option value="linha">linha</option><option value="dupla">dupla</option></select></div>
-            <div><label>Vinheta (0–100)</label><input id="t-vig" type="number" min="0" max="100"></div>
-          </div>
-          <label>Imagem de fundo (link https, opcional)</label><input id="t-img" placeholder="https://...">
-          <label style="display:flex;gap:14px;text-transform:none">
-            <span><input id="t-bri" type="checkbox" style="width:auto"> brilho</span><span><input id="t-tre" type="checkbox" style="width:auto"> tremor</span><span><input id="t-scan" type="checkbox" style="width:auto"> varredura</span>
-          </label>
+          <div id="t-ed"></div>
           <div class="btns fim"><button id="t-test" type="button">Testar</button><button id="t-usar" type="button" class="ok">Usar este tema</button></div>
           <div class="linha" style="margin-top:8px"><input id="t-nome" placeholder="Nome para salvar"><button id="t-salvar" type="button" class="p" style="flex:0 0 auto">Salvar</button><button id="t-del" type="button" class="bad" style="flex:0 0 auto">Apagar</button></div>
         </div>
@@ -171,7 +160,7 @@
     </div>
 
     <!-- ===== JOGADORES ===== -->
-    <div id="jog" hidden><div id="jogPers"></div><div id="jogLista"></div></div>
+    <div id="jog" hidden><h2 class="sub">Itens encontrados</h2><div id="jogLista"></div></div>
   </div>
 
 </div>
@@ -179,9 +168,11 @@
 
 <script type="module">
 import OBR, { buildImageUpload, buildImage } from "https://esm.sh/@owlbear-rodeo/sdk@3";
-import { BASE, K_LISTA, CH_ANUNCIO, MODAL_ANUNCIO, K_PERS, CH_USO, K_TEMA, FONTES, TEMAS, limparTema, PRESETS, CFG_PADRAO, corDe, parseProps, metaTexto, detalhesHTML, novoId, sanitize, copiarRico, copiarTexto } from "./shared.js";
+import { BASE, K_LISTA, CH_ANUNCIO, MODAL_ANUNCIO, K_PERS, K_TEMA, FONTES, MOLDURAS, TAMANHOS, ALINHAR, TEMAS, limparTema, temaDiff, CFG_PADRAO,
+  migrarItem, limparCampos, metaTexto, detalhesHTML, novoId, sanitize, copiarRico, copiarTexto } from "./shared.js";
 
-const LS = "inventario:banco:v1", LSC = "inventario:cfg:v1";
+const LS = "inventario:banco:v1", LSC = "inventario:cfg:v1", LIMITE = 15000;
+const PREF = K_LISTA.slice(0, K_LISTA.indexOf("/") + 1);
 const $ = s => document.querySelector(s);
 
 /* ---------- utilidades ---------- */
@@ -198,9 +189,10 @@ function h(tag, props = {}, ...filhos) {
 let toastT;
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("v");
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("v"), 2600);
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("v"), 3600);
 }
-const fmt = n => String(n).replace(".", ",");
+const tam = o => new Blob([JSON.stringify(o)]).size;
+const kb = n => (n / 1000).toFixed(1).replace(".", ",");
 function btn(txt, cls, fn) { return h("button", { class: cls || "", onclick: fn }, txt); }
 function btnConfirma(txt, fn) {
   const b = h("button", { class: "bad" }, txt); let t;
@@ -219,51 +211,94 @@ function thumb(img, aoClicar, ico) {
   return h("div", { class: "thumb vz" }, ico ? h("span", { style: "font-size:28px" }, ico) : "sem img");
 }
 const urlAnuncio = d => BASE + "anuncio.html?som=0&d=" + encodeURIComponent(JSON.stringify(d));
+const corDoItem = it => it.tema ? limparTema(it.tema).acc : "#3a4260";
+const resumoCampos = it => (it.campos || []).slice(0, 3).map(c => c[1] ? `${c[0]}: ${c[1]}` : c[0]).join(" · ");
 
 /* ---------- estado ---------- */
-const migrar = i => { if (i.categoria !== undefined && !i.raridade) i.raridade = "Cat. " + (["0", "I", "II", "III", "IV"][i.categoria] ?? "0"); return i; };
-let banco = []; try { banco = JSON.parse(localStorage.getItem(LS) || "[]").map(migrar); } catch (e) {}
-let cfg = { ...CFG_PADRAO }; try { cfg = { ...CFG_PADRAO, ...JSON.parse(localStorage.getItem(LSC) || "{}") }; } catch (e) {}
+let banco = [];
+try {
+  const raw = localStorage.getItem(LS) || "[]", brutos = JSON.parse(raw);
+  const antigos = brutos.some(i => i && i.v !== 2);
+  // guarda uma cópia do banco no formato antigo antes de converter (só na primeira vez)
+  if (antigos && !localStorage.getItem(LS + ":antes-da-2.2")) localStorage.setItem(LS + ":antes-da-2.2", raw);
+  banco = brutos.map(migrarItem).filter(Boolean);
+  if (antigos) localStorage.setItem(LS, JSON.stringify(banco));
+} catch (e) { console.error(e); }
+let cfg = { ...CFG_PADRAO };
+try { cfg = { ...CFG_PADRAO, ...JSON.parse(localStorage.getItem(LSC) || "{}") }; } catch (e) {}
+delete cfg.tipos; delete cfg.raridades; // removidos na 2.2 (viraram campos personalizados)
+if (!Array.isArray(cfg.sugestoes)) cfg.sugestoes = [...CFG_PADRAO.sugestoes];
 const salvarBanco = () => { try { localStorage.setItem(LS, JSON.stringify(banco)); } catch (e) { toast("Não consegui salvar neste navegador."); } };
-let lista = [], pers = [], party = [], meuId = "", amb = {};
+const salvarCfgLocal = () => { try { localStorage.setItem(LSC, JSON.stringify(cfg)); } catch (e) {} };
+let lista = [], metaSala = {}, amb = {};
 const getAmb = () => isGM ? { tema: cfg.tema, dur: cfg.duracao } : amb;
 let isGM = false, editandoId = null, imgAtual = "";
+const lerMeta = () => { lista = metaSala[K_LISTA] || []; amb = metaSala[K_TEMA] || {}; };
 
-/* ---------- lista compartilhada (dados da sala, máx. 16 kB) ---------- */
+/* ---------- dados da sala (limite total de ~16 kB para TODAS as extensões) ---------- */
 async function salvarMeta(chave, valor) {
-  const meta = await OBR.room.getMetadata();
+  const meta = await OBR.room.getMetadata(); metaSala = meta;
   const outros = { ...meta }; delete outros[chave];
-  const tam = new Blob([JSON.stringify(outros)]).size + new Blob([JSON.stringify(valor)]).size;
-  if (tam > 15000) { toast("O espaço da sala encheu. Retire algum item antes de adicionar outro."); return false; }
-  await OBR.room.setMetadata({ [chave]: valor }); return true;
+  if (tam(outros) + tam(valor) > LIMITE) { toast("O espaço da sala encheu."); return false; }
+  try { await OBR.room.setMetadata({ [chave]: valor }); return true; }
+  catch (e) { console.error(e); toast("A sala recusou salvar."); return false; }
 }
-const salvarLista = nova => salvarMeta(K_LISTA, nova);
-const salvarPers = nova => salvarMeta(K_PERS, nova);
-const dadosItem = it => ({ id: it.id, nome: it.nome, descricao: it.descricao, img: it.img || "", icone: it.icone || "", tipo: it.tipo,
-  raridade: it.raridade || "", cor: it.cor || corDe(cfg, it.raridade), peso: it.peso, qtd: it.qtd || 1, valor: it.valor || "", props: it.props || [], tags: it.tags || [], rot: it.rot || "", max: it.max || 0, at: it.at ?? it.max ?? 0 });
+// Entrada enxuta: só o que os jogadores precisam ver (a nota do mestre nunca vai para a sala).
+const dadosItem = it => {
+  const o = { id: it.id, nome: it.nome };
+  if (it.descricao) o.descricao = it.descricao;
+  if (it.img) o.img = it.img;
+  if (it.icone) o.icone = it.icone;
+  if (it.peso) o.peso = it.peso;
+  if ((it.qtd || 1) > 1) o.qtd = it.qtd;
+  if ((it.campos || []).length) o.campos = it.campos;
+  if (it.tema) o.tema = temaDiff(it.tema);
+  return o;
+};
 // item secreto: só um marcador vai para a sala; os dados reais ficam no banco do mestre até "Revelar"
-const marcar = it => it.secreto ? { id: it.id, oculto: true, nome: "Item não identificado", icone: "❓", cor: "#6a7090", qtd: it.qtd || 1, descricao: "" } : dadosItem(it);
-const paraLista = marcar;
-async function revelar(ent, onde) {
+const marcar = it => it.secreto ? { id: it.id, oculto: true, nome: "Item não identificado", icone: "❓", ...((it.qtd || 1) > 1 ? { qtd: it.qtd } : {}) } : dadosItem(it);
+const temaEfetivo = it => it.tema ? limparTema(it.tema) : limparTema(getAmb().tema);
+const dadosAnuncio = it => ({ ...dadosItem(it), tema: temaEfetivo(it), dur: getAmb().dur });
+
+/* Grava a lista dos achados. Se não couber, descarta os mais ANTIGOS (é um registro "recente"),
+   em vez de travar a adição de novos itens. */
+let avisouTrim = false;
+async function gravarLista(nova) {
+  avisouTrim = false;
+  const meta = await OBR.room.getMetadata(); metaSala = meta;
+  const outros = { ...meta }; delete outros[K_LISTA];
+  const base = tam(outros), removidos = []; nova = [...nova];
+  while (nova.length > 1 && base + tam(nova) > LIMITE) removidos.push(nova.shift());
+  if (base + tam(nova) > LIMITE) {
+    toast(`Esse item sozinho (${kb(tam(nova))} KB) não cabe: outras extensões já usam ${kb(base)} KB da sala. Encurte a descrição ou veja a aba Achados.`);
+    return false;
+  }
+  try { await OBR.room.setMetadata({ [K_LISTA]: nova }); }
+  catch (e) { console.error(e); toast("A sala recusou salvar a lista."); return false; }
+  if (removidos.length) { avisouTrim = true; toast("Sala cheia: saiu o achado mais antigo (" + removidos.map(r => r.nome).join(", ") + ")."); }
+  return true;
+}
+async function alternarLista(it) {
+  if (lista.some(l => l.id === it.id)) { if (await gravarLista(lista.filter(l => l.id !== it.id))) toast("Retirado dos achados."); return; }
+  if (await gravarLista([...lista, marcar(it)]) && !avisouTrim) toast("Registrado nos achados.");
+}
+const retirarDaLista = id => gravarLista(lista.filter(l => l.id !== id));
+async function revelar(ent) {
   const b = banco.find(x => x.id === ent.id);
   if (!b) { toast("Esse item não está mais no seu banco."); return; }
-  if (onde === "lista") await salvarLista(lista.map(l => l.id === ent.id ? dadosItem(b) : l));
-  else await salvarPers(pers.map(p => p.id !== onde ? p : { ...p, itens: p.itens.map(i => i.uid !== ent.uid ? i : { ...dadosItem(b), uid: ent.uid, at: ent.at ?? b.max ?? 0, qtd: ent.qtd }) }));
+  await gravarLista(lista.map(l => l.id === ent.id ? dadosItem(b) : l));
   anunciar(b);
 }
-async function entregar(it) {
-  const pid = $("#alvo").value;
-  if (!pid) { toast("Escolha um personagem em “Entregar para…” (crie na aba Personagens)."); return; }
-  const novo = { ...marcar(it), uid: novoId(), at: it.max || 0 };
-  if (await salvarPers(pers.map(p => p.id === pid ? { ...p, itens: [...p.itens, novo] } : p))) toast("Item entregue.");
+
+/* Remove o que sobrou da entrega direta (inventários por personagem) e recompacta os achados antigos. */
+const temLegado = () => metaSala[K_PERS] !== undefined || lista.some(l => !l.oculto && ("tipo" in l || "props" in l || "cor" in l || "rot" in l || "tags" in l));
+async function limparLegado() {
+  try { if (metaSala[K_PERS] !== undefined) await OBR.room.setMetadata({ [K_PERS]: undefined }); }
+  catch (e) { console.error(e); toast("Não consegui remover os dados das entregas antigas."); return; }
+  const nova = lista.map(l => { if (l.oculto) return l; const b = banco.find(x => x.id === l.id); return b ? dadosItem(b) : dadosItem({ ...l, campos: l.campos || l.props }); });
+  if (await gravarLista(nova)) toast("Dados antigos removidos.");
 }
-const mudarCarga = (pid, uid, d) => salvarPers(pers.map(p => p.id !== pid ? p : { ...p, itens: p.itens.map(i => i.uid !== uid ? i : { ...i, at: Math.min(i.max, Math.max(0, (i.at ?? i.max) + d)) }) }));
-const usar = (pid, uid, d) => OBR.broadcast.sendMessage(CH_USO, { pid, uid, d }, { destination: "REMOTE" }).catch(() => toast("Não consegui atualizar."));
-async function novoPers() {
-  const nome = $("#p-nome").value.trim();
-  if (!nome) { toast("Dê um nome ao personagem."); return; }
-  if (await salvarPers([...pers, { id: novoId(), nome, jog: "", itens: [] }])) $("#p-nome").value = "";
-}
+
 async function virarToken(it) {
   if (!/^https?:\/\//.test(it.img || "")) { toast("Para virar token, o item precisa de uma imagem."); return; }
   try {
@@ -276,72 +311,35 @@ async function virarToken(it) {
     await OBR.scene.items.addItems([token]); toast("Token criado no centro da tela.");
   } catch (e) { console.error(e); toast("Não consegui criar o token. Abra uma cena e tente de novo."); }
 }
-function linhaItem(p, i, gm) {
-  const ctl = [];
-  if (i.max) ctl.push(btn("−", "", () => gm ? mudarCarga(p.id, i.uid, -1) : usar(p.id, i.uid, -1)), btn("+", "", () => gm ? mudarCarga(p.id, i.uid, 1) : usar(p.id, i.uid, 1)));
-  if (gm && i.oculto) ctl.push(btn("Revelar", "p", () => revelar(i, p.id)));
-  if (gm) ctl.push(btnConfirma("Tirar", () => salvarPers(pers.map(x => x.id !== p.id ? x : { ...x, itens: x.itens.filter(k => k.uid !== i.uid) }))));
-  return h("div", { class: "lin", style: "border-left:4px solid " + (i.cor || "#6a7090") },
-    thumb(i.img, () => verLocal(i), i.icone),
-    h("div", { class: "info" }, h("b", {}, i.nome), h("small", {}, metaTexto(i))), ctl);
-}
-function renderPers() {
-  const alvo = $("#alvo"), atual = alvo.value; alvo.innerHTML = "";
-  alvo.append(h("option", { value: "" }, "Entregar para…"));
-  for (const p of pers) alvo.append(h("option", { value: p.id }, p.nome));
-  alvo.value = atual;
-  const box = $("#persLista"); box.innerHTML = "";
-  if (!pers.length) box.append(h("div", { class: "vazio" }, "Nenhum personagem ainda."));
-  for (const p of pers) {
-    const sel = h("select", { onchange: e => salvarPers(pers.map(x => x.id === p.id ? { ...x, jog: e.target.value } : x)) },
-      h("option", { value: "" }, "(sem jogador)"), party.map(j => h("option", { value: j.id }, j.name)));
-    sel.value = p.jog;
-    box.append(h("div", { class: "pers" },
-      h("h3", {}, h("span", {}, p.nome), btnConfirma("Excluir", () => salvarPers(pers.filter(x => x.id !== p.id)))),
-      sel, p.itens.map(i => linhaItem(p, i, true))));
-  }
-}
-function renderJogPers() {
-  const box = $("#jogPers"); box.innerHTML = "";
-  for (const p of pers.filter(x => x.jog && x.jog === meuId))
-    box.append(h("div", { class: "pers" }, h("h3", {}, h("span", {}, "🎒 " + p.nome)),
-      p.itens.length ? p.itens.map(i => linhaItem(p, i, false)) : h("div", { class: "vazio" }, "Mochila vazia.")));
-}
-
-async function alternarLista(it) {
-  const jaTem = lista.some(l => l.id === it.id);
-  const nova = jaTem ? lista.filter(l => l.id !== it.id) : [...lista, paraLista(it)];
-  if (await salvarLista(nova)) toast(jaTem ? "Retirado da lista dos jogadores." : "Item liberado na lista dos jogadores.");
-}
-async function retirarDaLista(id) { await salvarLista(lista.filter(l => l.id !== id)); }
 
 /* ---------- anúncio ---------- */
 async function anunciar(it) {
-  const dados = { ...dadosItem(it), ...getAmb() };
-  if (new Blob([JSON.stringify(dados)]).size > 15000) { toast("Descrição grande demais para anunciar."); return; }
+  const dados = dadosAnuncio(it);
+  if (tam(dados) > 15000) { toast("Descrição grande demais para anunciar."); return; }
   try { await OBR.broadcast.sendMessage(CH_ANUNCIO, dados, { destination: "ALL" }); toast("Item anunciado!"); }
   catch (e) { toast("Não consegui anunciar."); console.error(e); }
 }
 function verLocal(it) {
-  OBR.modal.open({ id: MODAL_ANUNCIO, url: urlAnuncio({ ...dadosItem(it), ...getAmb() }), fullScreen: true, hidePaper: true });
+  OBR.modal.open({ id: MODAL_ANUNCIO, url: urlAnuncio(dadosAnuncio(it)), fullScreen: true, hidePaper: true });
 }
 
 /* ---------- render: banco do mestre ---------- */
 function renderBanco() {
   const q = $("#busca").value.trim().toLowerCase();
   const box = $("#bancoLista"); box.innerHTML = "";
-  const itens = banco.filter(i => !q || (i.nome + " " + i.tipo + " " + (i.raridade || "") + " " + (i.tags || []).join(" ")).toLowerCase().includes(q));
+  const itens = banco.filter(i => !q || (i.nome + " " + (i.campos || []).map(c => c.join(" ")).join(" ")).toLowerCase().includes(q));
   if (!itens.length) { box.append(h("div", { class: "vazio" }, banco.length ? "Nenhum item encontrado." : "Nenhum item ainda. Clique em “+ Novo item”.")); return; }
   for (const it of itens) {
     const naLista = lista.some(l => l.id === it.id);
-    box.append(h("div", { class: "item", style: "border-left:4px solid " + (it.cor || corDe(cfg, it.raridade)) },
+    const linha = [metaTexto(it), resumoCampos(it), it.secreto ? "🔒 secreto" : "", it.notas ? "📝 " + it.notas : ""].filter(Boolean).join(" · ");
+    box.append(h("div", { class: "item", style: "border-left:4px solid " + corDoItem(it) },
       thumb(it.img, () => verLocal(it), it.icone),
-      h("div", { class: "info" }, h("b", {}, it.nome), h("small", {}, metaTexto(it) + (it.secreto ? " · 🔒 secreto" : "") + (it.notas ? " · 📝 " + it.notas : ""))),
+      h("div", { class: "info" }, h("b", {}, it.nome), h("small", {}, linha)),
       h("div", { class: "acoes" },
         btn("Anunciar", "p", () => anunciar(it)),
-        btn("Entregar", "", () => entregar(it)),
+        btn(naLista ? "Nos achados ✓" : "Registrar nos achados", naLista ? "on" : "", () => alternarLista(it)),
         btn("Token", "", () => virarToken(it)),
-        btn(naLista ? "Na lista ✓" : "Mostrar na lista", naLista ? "on" : "", () => alternarLista(it)),
+        btn("Duplicar", "", () => abrirForm(it, true)),
         btn("Editar", "", () => abrirForm(it)),
         btnConfirma("Excluir", () => excluir(it)))));
   }
@@ -352,14 +350,14 @@ async function excluir(it) {
   renderBanco(); toast("Item excluído.");
 }
 
-/* ---------- render: cartões (jogadores e aba do mestre) ---------- */
+/* ---------- render: achados (jogadores e aba do mestre) ---------- */
 function renderCards(box, gm) {
   box.innerHTML = "";
-  if (!lista.length) { box.append(h("div", { class: "vazio" }, "Nenhum item liberado ainda.")); return; }
-  for (const it of lista) {
+  if (!lista.length) { box.append(h("div", { class: "vazio" }, "Nenhum item registrado ainda.")); return; }
+  for (const it of [...lista].reverse()) { // mais recentes primeiro
     const desc = h("div", { class: "desc" }); desc.innerHTML = sanitize(it.descricao) + detalhesHTML(it);
     const copiar = async (fn, ok) => toast((await fn()) ? ok : "Não consegui copiar.");
-    box.append(h("div", { class: "item", style: "border-left:4px solid " + (it.cor || corDe(cfg, it.raridade)) },
+    box.append(h("div", { class: "item", style: "border-left:4px solid " + corDoItem(it) },
       thumb(it.img, () => verLocal(it), it.icone),
       h("div", { class: "info" }, h("b", {}, it.nome), h("small", {}, metaTexto(it))),
       desc,
@@ -367,61 +365,131 @@ function renderCards(box, gm) {
         btn("Copiar nome", "p", () => copiar(() => copiarTexto(it.nome), "Nome copiado!")),
         btn("Copiar descrição", "p", () => copiar(() => copiarRico(it.descricao), "Descrição copiada (com negrito)!")),
         btn("Ver", "", () => verLocal(it)),
-        gm && it.oculto ? btn("Revelar", "p", () => revelar(it, "lista")) : null,
+        gm && it.oculto ? btn("Revelar", "p", () => revelar(it)) : null,
         gm ? btnConfirma("Retirar", () => retirarDaLista(it.id)) : null)));
   }
 }
+function renderEspaco() {
+  const box = $("#espaco"); box.innerHTML = "";
+  const partes = Object.entries(metaSala).map(([k, v]) => [k, tam(v)]).sort((a, b) => b[1] - a[1]);
+  const nossas = partes.filter(p => p[0].startsWith(PREF)).reduce((s, p) => s + p[1], 0);
+  const outras = partes.filter(p => !p[0].startsWith(PREF)).reduce((s, p) => s + p[1], 0);
+  const total = tam(metaSala), pct = Math.min(100, Math.round(total / LIMITE * 100));
+  box.append(
+    h("div", {}, `Espaço da sala: ${kb(total)} de ${kb(LIMITE)} KB — esta extensão ${kb(nossas)} KB · outras extensões ${kb(outras)} KB`),
+    h("div", { class: "barra-esp" }, h("i", { style: `width:${pct}%;background:${pct > 85 ? "var(--bad)" : pct > 65 ? "var(--gold)" : "var(--ok)"}` })),
+    h("small", { class: "dica" }, "Se encher, o achado mais antigo sai sozinho para dar lugar ao novo."),
+    h("details", {}, h("summary", {}, "Quem está usando o espaço"), h("ul", {}, partes.map(([k, n]) => h("li", {}, `${k} — ${kb(n)} KB`)))));
+  if (temLegado()) box.append(h("div", { class: "btns", style: "margin-top:8px" }, btn("Liberar espaço (remover dados antigos de entregas)", "p", limparLegado)));
+}
 function renderTudo() {
-  if (isGM) { renderPers(); renderBanco(); renderCards($("#gmLista"), true); $("#aba-lista").textContent = `Mesa (${lista.length})`; }
-  else { renderJogPers(); renderCards($("#jogLista"), false); }
+  if (isGM) { renderBanco(); renderCards($("#gmLista"), true); renderEspaco(); $("#aba-lista").textContent = `Achados (${lista.length})`; }
+  else renderCards($("#jogLista"), false);
+}
+
+/* ---------- editor de tema (usado na aba ⚙ e no formulário de cada item) ---------- */
+function editorTema(onChange) {
+  const c = {};
+  const cor = (k, r) => { c[k] = h("input", { type: "color" }); return h("div", {}, h("label", {}, r), c[k]); };
+  const sel = (k, r, ops) => { c[k] = h("select", {}, ops.map(o => h("option", { value: o }, o))); return h("div", {}, h("label", {}, r), c[k]); };
+  const chk = (k, r) => { c[k] = h("input", { type: "checkbox" }); return h("span", {}, c[k], " " + r); };
+  c.vinheta = h("input", { type: "number", min: "0", max: "100" });
+  c.fundoImg = h("input", { placeholder: "https://..." });
+  const el = h("div", { class: "tedit" },
+    h("div", { class: "linha" }, cor("bg", "Fundo"), cor("bg2", "Fundo 2"), cor("txt", "Texto"), cor("acc", "Destaque")),
+    h("div", { class: "linha" }, sel("fonteT", "Fonte do título", Object.keys(FONTES)), sel("fonteD", "Fonte do texto", Object.keys(FONTES))),
+    h("div", { class: "linha" }, sel("moldura", "Moldura", MOLDURAS), h("div", {}, h("label", {}, "Vinheta (0–100)"), c.vinheta)),
+    h("div", { class: "linha" }, sel("tamT", "Tamanho do título", Object.keys(TAMANHOS)), sel("alinhar", "Alinhamento do texto", Object.keys(ALINHAR))),
+    h("label", {}, "Imagem de fundo (link https, opcional)"), c.fundoImg,
+    h("div", { class: "checks" }, chk("brilho", "brilho"), chk("pulso", "pulsar"), chk("tremor", "tremor"), chk("scan", "varredura"), chk("grao", "granulado"), chk("painel", "painel atrás do texto"), chk("caixaAlta", "título em maiúsculas")));
+  const textos = ["bg", "bg2", "txt", "acc", "fonteT", "fonteD", "moldura", "vinheta", "tamT", "alinhar", "fundoImg"], flags = ["brilho", "pulso", "tremor", "scan", "grao", "painel", "caixaAlta"];
+  const get = () => { const t = {}; for (const k of textos) t[k] = c[k].value; for (const k of flags) t[k] = c[k].checked; t.fundoImg = t.fundoImg.trim(); return limparTema(t); };
+  const set = t => { t = limparTema(t); for (const k of textos) c[k].value = t[k]; for (const k of flags) c[k].checked = t[k]; };
+  el.addEventListener("input", () => onChange && onChange());
+  set({});
+  return { el, get, set };
 }
 
 /* ---------- formulário do mestre ---------- */
+const edItem = editorTema(() => { $("#f-tema").value = "c"; });
+$("#f-tema-ed").append(edItem.el);
+
 function mostrarImg(url) {
   imgAtual = url || "";
   const p = $("#prev"); p.innerHTML = "";
   if (imgAtual) p.append(h("img", { src: imgAtual, alt: "" })); else p.textContent = "sem imagem";
   $("#f-url").value = imgAtual.startsWith("http") ? imgAtual : "";
 }
-function abrirForm(it) {
-  editandoId = it ? it.id : null;
-  $("#form-titulo").textContent = it ? "Editar item" : "Novo item";
+function linhaCampo(nome = "", valor = "") {
+  const n = h("input", { class: "cn", list: "sug", maxlength: "40", placeholder: "Campo (ex.: Dano)" }); n.value = nome;
+  const v = h("input", { class: "cv", maxlength: "200", placeholder: "Valor (ex.: 1d8)" }); v.value = valor;
+  const row = h("div", { class: "cp" }, n, v, h("button", { type: "button", title: "Remover campo", onclick: () => { row.remove(); renderChips(); } }, "✕"));
+  n.addEventListener("change", renderChips);
+  return row;
+}
+const lerCampos = () => limparCampos([...document.querySelectorAll("#campos .cp")].map(r => [r.querySelector(".cn").value, r.querySelector(".cv").value]));
+function addCampo(nome = "", valor = "") {
+  const r = linhaCampo(nome, valor); $("#campos").append(r); renderChips();
+  r.querySelector(nome ? ".cv" : ".cn").focus();
+}
+function renderChips() {
+  const usados = new Set(lerCampos().map(c => c[0].toLowerCase()));
+  const box = $("#chips"); box.innerHTML = "";
+  for (const s of cfg.sugestoes) if (!usados.has(s.toLowerCase())) box.append(h("button", { type: "button", onclick: () => addCampo(s) }, "+ " + s));
+  const dl = $("#sug"); dl.innerHTML = ""; for (const s of cfg.sugestoes) dl.append(h("option", { value: s }));
+}
+function preencherSelTema(valor) {
+  const s = $("#f-tema"); s.innerHTML = "";
+  s.append(h("option", { value: "" }, "Padrão da mesa"));
+  for (const n of Object.keys(TEMAS)) s.append(h("option", { value: "t:" + n }, n));
+  for (const n of Object.keys(cfg.temas || {})) s.append(h("option", { value: "s:" + n }, "★ " + n));
+  s.append(h("option", { value: "c" }, "Personalizado"));
+  if (![...s.options].some(o => o.value === valor)) valor = valor ? "c" : "";
+  s.value = valor; $("#f-tema-box").hidden = !valor;
+}
+const temaPorValor = v => v.startsWith("t:") ? TEMAS[v.slice(2)] : v.startsWith("s:") ? (cfg.temas || {})[v.slice(2)] : null;
+
+// copia = true → abre um item NOVO (id novo) já preenchido com os dados do original
+function abrirForm(it, copia = false) {
+  editandoId = it && !copia ? it.id : null;
+  $("#form-titulo").textContent = copia ? "Duplicar item" : it ? "Editar item" : "Novo item";
+  const dica = $("#form-dica"); dica.hidden = !copia; dica.textContent = copia ? `Cópia de “${it.nome}”. Ajuste o que precisar e salve: o original não muda.` : "";
   $("#f-nome").value = it ? it.nome : "";
   $("#desc-ed").innerHTML = it ? sanitize(it.descricao) : "";
-  preencherSelects(it);
-  $("#f-peso").value = it ? it.peso : 1;
-  $("#f-qtd").value = it ? (it.qtd || 1) : 1;
-  $("#f-valor").value = it ? (it.valor || "") : "";
-  $("#f-props").value = it ? (it.props || []).map(p => p[1] ? p[0] + ": " + p[1] : p[0]).join("\n") : "";
-  $("#f-tags").value = it ? (it.tags || []).join(", ") : "";
-  $("#f-ico").value = it ? (it.icone || "") : "";
-  $("#f-notas").value = it ? (it.notas || "") : "";
-  $("#f-rot").value = it ? (it.rot || "") : ""; $("#f-max").value = it ? (it.max || 0) : 0; $("#f-sec").checked = !!(it && it.secreto);
+  $("#f-qtd").value = it ? it.qtd || 1 : 1;
+  $("#f-peso").value = it ? it.peso ?? 1 : 1;
+  $("#campos").innerHTML = ""; for (const [n, v] of (it?.campos || [])) $("#campos").append(linhaCampo(n, v));
+  renderChips();
+  $("#f-notas").value = it ? it.notas || "" : "";
+  $("#f-sec").checked = !!(it && it.secreto);
   mostrarImg(it ? it.img : "");
+  edItem.set(it && it.tema ? it.tema : cfg.tema);
+  preencherSelTema(it && it.tema ? it.tb || "c" : "");
   $("#v-bancolista").hidden = true; $("#form").hidden = false;
   $("#principal").scrollTop = 0;
 }
 function fecharForm() { $("#form").hidden = true; $("#v-bancolista").hidden = false; }
 
-async function salvarItem() {
-  const nome = $("#f-nome").value.trim();
-  if (!nome) { toast("Dê um nome ao item."); return; }
+function lerForm() {
+  const v = $("#f-tema").value;
+  const ant = editandoId && banco.find(b => b.id === editandoId);
   const item = {
-    id: editandoId || novoId(), nome,
+    id: editandoId || novoId(), v: 2, nome: $("#f-nome").value.trim(),
     descricao: sanitize($("#desc-ed").innerHTML),
-    peso: Math.max(0, parseFloat($("#f-peso").value) || 0),
-    qtd: Math.max(1, parseInt($("#f-qtd").value, 10) || 1), valor: $("#f-valor").value.trim(),
-    tipo: $("#f-tipo").value, raridade: $("#f-rar").value,
-    props: parseProps($("#f-props").value),
-    tags: $("#f-tags").value.split(",").map(t => t.trim()).filter(Boolean),
-    icone: $("#f-ico").value.trim(), notas: $("#f-notas").value.trim(),
-    rot: $("#f-rot").value.trim(), max: Math.max(0, parseInt($("#f-max").value, 10) || 0), secreto: $("#f-sec").checked,
-    img: imgAtual
+    qtd: Math.max(1, parseInt($("#f-qtd").value, 10) || 1), peso: Math.max(0, parseFloat($("#f-peso").value) || 0),
+    campos: lerCampos(), notas: $("#f-notas").value.trim(), secreto: $("#f-sec").checked, img: imgAtual
   };
+  if (ant && ant.icone) item.icone = ant.icone;
+  if (v) { item.tema = temaDiff(edItem.get()); item.tb = v; }
+  return item;
+}
+async function salvarItem() {
+  const item = lerForm();
+  if (!item.nome) { toast("Dê um nome ao item."); return; }
   const i = banco.findIndex(b => b.id === item.id);
   if (i >= 0) banco[i] = item; else banco.push(item);
   salvarBanco();
-  if (lista.some(l => l.id === item.id)) await salvarLista(lista.map(l => l.id === item.id && !l.oculto ? dadosItem(item) : l));
+  if (lista.some(l => l.id === item.id)) await gravarLista(lista.map(l => l.id === item.id && !l.oculto ? dadosItem(item) : l));
   fecharForm(); renderBanco(); toast("Item salvo.");
 }
 
@@ -444,7 +512,7 @@ async function enviarImagem(file) {
 }
 
 function exportar() {
-  const blob = new Blob([JSON.stringify({ versao: 2, cfg, itens: banco }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ versao: 3, cfg, itens: banco }, null, 2)], { type: "application/json" });
   const a = h("a", { href: URL.createObjectURL(blob), download: "inventario-backup.json" });
   document.body.append(a); a.click(); a.remove();
 }
@@ -452,81 +520,49 @@ async function importar(file) {
   if (!file) return;
   try {
     let dados = JSON.parse(await file.text());
-    if (dados && !Array.isArray(dados) && dados.cfg) { cfg = { ...CFG_PADRAO, ...dados.cfg }; try { localStorage.setItem(LSC, JSON.stringify(cfg)); } catch (e) {} carregarCfgNaTela(); temaNaTela(cfg.tema); atualizarSelTemas(); }
+    if (dados && !Array.isArray(dados) && dados.cfg) {
+      cfg = { ...CFG_PADRAO, ...dados.cfg }; delete cfg.tipos; delete cfg.raridades;
+      if (!Array.isArray(cfg.sugestoes)) cfg.sugestoes = [...CFG_PADRAO.sugestoes];
+      salvarCfgLocal(); carregarCfgNaTela(); edGlobal.set(cfg.tema); atualizarSelTemas();
+    }
     if (dados && !Array.isArray(dados)) dados = dados.itens;
     if (!Array.isArray(dados)) throw 0;
     const ids = new Set(banco.map(b => b.id));
-    for (const d of dados) if (d && d.nome && !ids.has(d.id)) banco.push(migrar({ ...d, id: d.id || novoId() }));
+    for (const d of dados) { const m = migrarItem({ ...d, id: d && d.id || novoId() }); if (m && !ids.has(m.id)) banco.push(m); }
     salvarBanco(); renderBanco(); toast("Backup importado.");
   } catch (e) { toast("Arquivo de backup inválido."); }
 }
 
-/* ---------- configuração (tipos, raridades, duração) ---------- */
-function preencherSelects(it) {
-  const preencher = (sel, opcoes, atual) => {
-    const o = [...opcoes]; if (atual && !o.includes(atual)) o.push(atual);
-    sel.innerHTML = ""; for (const v of o) sel.append(h("option", { value: v }, v)); sel.value = atual || o[0];
-  };
-  preencher($("#f-tipo"), cfg.tipos, it?.tipo);
-  preencher($("#f-rar"), cfg.raridades.map(r => r[0]), it?.raridade);
-}
-function carregarCfgNaTela() {
-  $("#c-tipos").value = cfg.tipos.join("\n");
-  $("#c-rar").value = cfg.raridades.map(r => r[0] + " " + r[1]).join("\n");
-  $("#c-dur").value = cfg.duracao;
-}
+/* ---------- configuração e tema padrão da mesa ---------- */
+function carregarCfgNaTela() { $("#c-sug").value = cfg.sugestoes.join("\n"); $("#c-dur").value = cfg.duracao; }
+const publicarTema = () => salvarMeta(K_TEMA, { tema: temaDiff(cfg.tema), dur: cfg.duracao });
 function iniciarCfg() {
-  $("#c-preset").append(h("option", { value: "" }, "— escolher —"));
-  for (const p of Object.keys(PRESETS)) $("#c-preset").append(h("option", { value: p }, p));
-  $("#c-preset").onchange = e => {
-    const p = PRESETS[e.target.value]; if (!p) return;
-    $("#c-tipos").value = p.tipos.join("\n"); $("#c-rar").value = p.raridades.map(r => r.join(" ")).join("\n");
-    toast("Modelo aplicado. Clique em Salvar configuração.");
-  };
   $("#c-save").onclick = () => {
-    const tipos = $("#c-tipos").value.split("\n").map(t => t.trim()).filter(Boolean);
-    const raridades = $("#c-rar").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.*?)\s*(#[0-9a-fA-F]{6})?$/); return [m[1] || l, m[2] || "#9aa0b8"]; });
-    if (!tipos.length || !raridades.length) { toast("Preencha ao menos um tipo e uma raridade."); return; }
-    cfg = { ...cfg, tipos, raridades, duracao: Math.min(60, Math.max(3, parseInt($("#c-dur").value, 10) || 8)) };
-    try { localStorage.setItem(LSC, JSON.stringify(cfg)); } catch (e) {}
-    if (lista.length) salvarLista(lista.map(l => { const b = banco.find(x => x.id === l.id); return b && !l.oculto ? dadosItem(b) : l; }));
-    salvarMeta(K_TEMA, { tema: cfg.tema, dur: cfg.duracao });
-    renderTudo(); toast("Configuração salva.");
+    const sugestoes = $("#c-sug").value.split("\n").map(t => t.trim()).filter(Boolean).slice(0, 40);
+    cfg = { ...cfg, sugestoes, duracao: Math.min(60, Math.max(3, parseInt($("#c-dur").value, 10) || 8)) };
+    salvarCfgLocal(); publicarTema(); renderChips(); toast("Configuração salva.");
   };
   carregarCfgNaTela();
 }
-
-/* ---------- temas do anúncio ---------- */
-function temaDaTela() {
-  return limparTema({ bg: $("#t-bg").value, bg2: $("#t-bg2").value, txt: $("#t-txt").value, acc: $("#t-acc").value,
-    fonteT: $("#t-ft").value, fonteD: $("#t-fd").value, moldura: $("#t-mol").value, vinheta: $("#t-vig").value, fundoImg: $("#t-img").value.trim(),
-    brilho: $("#t-bri").checked, tremor: $("#t-tre").checked, scan: $("#t-scan").checked });
-}
-function temaNaTela(t) {
-  t = limparTema(t);
-  $("#t-bg").value = t.bg; $("#t-bg2").value = t.bg2; $("#t-txt").value = t.txt; $("#t-acc").value = t.acc;
-  $("#t-ft").value = t.fonteT; $("#t-fd").value = t.fonteD; $("#t-mol").value = t.moldura; $("#t-vig").value = t.vinheta; $("#t-img").value = t.fundoImg;
-  $("#t-bri").checked = t.brilho; $("#t-tre").checked = t.tremor; $("#t-scan").checked = t.scan;
-}
+const edGlobal = editorTema();
 function atualizarSelTemas(sel) {
   const s = $("#t-sel"); s.innerHTML = "";
   for (const n of Object.keys(TEMAS)) s.append(h("option", { value: n }, n));
   for (const n of Object.keys(cfg.temas || {})) s.append(h("option", { value: n }, "★ " + n));
   if (sel) s.value = sel;
 }
-const salvarCfgLocal = () => { try { localStorage.setItem(LSC, JSON.stringify(cfg)); } catch (e) {} };
 function iniciarTemas() {
-  for (const f of Object.keys(FONTES)) for (const s of ["#t-ft", "#t-fd"]) $(s).append(h("option", { value: f }, f));
-  atualizarSelTemas(); temaNaTela(cfg.tema);
-  $("#t-sel").onchange = e => { const v = e.target.value; temaNaTela(TEMAS[v] || cfg.temas[v]); $("#t-nome").value = cfg.temas[v] ? v : ""; };
+  $("#t-ed").append(edGlobal.el);
+  atualizarSelTemas(); edGlobal.set(cfg.tema);
+  $("#t-sel").onchange = e => { const v = e.target.value; edGlobal.set(TEMAS[v] || cfg.temas[v]); $("#t-nome").value = cfg.temas[v] ? v : ""; };
   $("#t-test").onclick = () => OBR.modal.open({ id: MODAL_ANUNCIO, fullScreen: true, hidePaper: true, url: urlAnuncio({
-    nome: "Item de exemplo", descricao: "Assim o anúncio vai aparecer para os jogadores.", icone: "🗝️", tipo: "Teste", raridade: cfg.raridades[0][0],
-    cor: cfg.raridades[0][1], props: [["Propriedade", "valor"]], tags: ["exemplo"], tema: temaDaTela(), dur: cfg.duracao }) });
-  $("#t-usar").onclick = async () => { cfg.tema = temaDaTela(); salvarCfgLocal(); await salvarMeta(K_TEMA, { tema: cfg.tema, dur: cfg.duracao }); toast("Tema ativado para os anúncios."); };
+    nome: "Item de exemplo", descricao: "Assim o anúncio vai aparecer para os jogadores.", icone: "🗝️", peso: 1, qtd: 2,
+    campos: [["Dano", "1d8"], ["Alcance", "9 m"]], tema: edGlobal.get(), dur: cfg.duracao }) });
+  $("#t-usar").onclick = async () => { cfg.tema = edGlobal.get(); salvarCfgLocal(); await publicarTema(); toast("Tema padrão ativado."); };
   $("#t-salvar").onclick = () => {
     const n = $("#t-nome").value.trim();
     if (!n || TEMAS[n]) { toast("Escolha um nome diferente dos modelos."); return; }
-    cfg.temas = { ...cfg.temas, [n]: temaDaTela() }; salvarCfgLocal(); atualizarSelTemas(n); toast("Tema salvo.");
+    cfg.temas = { ...cfg.temas, [n]: edGlobal.get() }; salvarCfgLocal(); atualizarSelTemas(n); toast("Tema salvo.");
   };
   $("#t-del").onclick = () => {
     const n = $("#t-sel").value;
@@ -543,21 +579,20 @@ function aplicarPapel(gm) {
   renderTudo();
 }
 function aba(qual) {
-  $("#aba-banco").classList.toggle("sel", qual === "banco");
-  $("#aba-lista").classList.toggle("sel", qual === "lista");
-  $("#v-banco").hidden = qual !== "banco"; $("#v-lista").hidden = qual !== "lista";
-  $("#aba-cfg").classList.toggle("sel", qual === "cfg"); $("#v-cfg").hidden = qual !== "cfg";
-  $("#aba-pers").classList.toggle("sel", qual === "pers"); $("#v-pers").hidden = qual !== "pers";
+  for (const [id, v] of [["banco", "v-banco"], ["lista", "v-lista"], ["cfg", "v-cfg"]]) {
+    $("#aba-" + id).classList.toggle("sel", qual === id); $("#" + v).hidden = qual !== id;
+  }
 }
 
 iniciarCfg(); iniciarTemas();
 $("#aba-banco").onclick = () => aba("banco");
 $("#aba-lista").onclick = () => aba("lista");
 $("#aba-cfg").onclick = () => aba("cfg");
-$("#aba-pers").onclick = () => aba("pers");
-$("#p-add").onclick = novoPers;
 $("#novo").onclick = () => abrirForm(null);
 $("#busca").oninput = renderBanco;
+$("#campo-add").onclick = () => addCampo();
+$("#f-tema").onchange = e => { const v = e.target.value; $("#f-tema-box").hidden = !v; const t = temaPorValor(v); if (t) edItem.set(t); };
+$("#f-prev").onclick = () => { const it = lerForm(); if (!it.nome) it.nome = "Sem nome"; verLocal(it); };
 $("#f-cancel").onclick = fecharForm;
 $("#f-save").onclick = salvarItem;
 $("#negrito").onmousedown = e => { e.preventDefault(); document.execCommand("bold"); };
@@ -579,13 +614,10 @@ $("#som-btn").onclick = async () => {
 };
 
 OBR.onReady(async () => {
-  const meta = await OBR.room.getMetadata();
-  lista = meta[K_LISTA] || []; pers = meta[K_PERS] || []; amb = meta[K_TEMA] || {};
-  meuId = await OBR.player.getId(); party = await OBR.party.getPlayers();
+  metaSala = await OBR.room.getMetadata(); lerMeta();
   aplicarPapel((await OBR.player.getRole()) === "GM");
   OBR.player.onChange(p => { if ((p.role === "GM") !== isGM) aplicarPapel(p.role === "GM"); });
-  OBR.room.onMetadataChange(m => { lista = m[K_LISTA] || []; pers = m[K_PERS] || []; amb = m[K_TEMA] || {}; renderTudo(); });
-  OBR.party.onChange(p => { party = p; renderTudo(); });
+  OBR.room.onMetadataChange(m => { metaSala = m; lerMeta(); renderTudo(); });
 });
 </script>
 </body>
