@@ -1,6 +1,7 @@
 export const BASE = new URL("./", import.meta.url).href;
 export const K_LISTA = "com.inventario.mestre/lista";
 export const CH_ANUNCIO = "com.inventario.mestre/anuncio";
+export const CH_BACKPACK_DELIVERY = "com.inventario.mestre/backpack-delivery";
 export const MODAL_ANUNCIO = "com.inventario.mestre/anuncio-modal";
 export const K_TEMA = "com.inventario.mestre/tema";
 // Legado: guardava os inventários das entregas diretas (função removida na 2.2).
