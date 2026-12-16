@@ -1,15 +1,15 @@
 {
   "name": "Inventário do Mestre",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "manifest_version": 1,
   "description": "Banco de itens do mestre (Créditos: @mestremxrpg).",
   "author": "Blackcode1242",
-  "icon": "https://blackcode1242.github.io/itens-e-inventarios/icon.svg",
-  "background_url": "https://blackcode1242.github.io/itens-e-inventarios/background.html",
+  "icon": "https://blackcode1242.github.io/itens-e-inventarios/icon.svg?v=2.3.1",
+  "background_url": "https://blackcode1242.github.io/itens-e-inventarios/background.html?v=2.3.1",
   "action": {
     "title": "Inventário",
-    "icon": "https://blackcode1242.github.io/itens-e-inventarios/icon.svg",
-    "popover": "https://blackcode1242.github.io/itens-e-inventarios/index.html",
+    "icon": "https://blackcode1242.github.io/itens-e-inventarios/icon.svg?v=2.3.1",
+    "popover": "https://blackcode1242.github.io/itens-e-inventarios/index.html?v=2.3.1",
     "width": 440,
     "height": 600
   },
