@@ -63,6 +63,17 @@
 
   #toast { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); background:#000d; color:#fff; padding:8px 14px; border-radius:20px; font-size:12px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:9; max-width:90%; text-align:center; }
   #toast.v { opacity:1; }
+  .deliver-dialog { width:min(390px,calc(100% - 28px)); border:1px solid #5c6382; border-radius:12px; padding:16px; color:var(--text); background:#202638; box-shadow:0 18px 60px #000b; }
+  .deliver-dialog::backdrop { background:#080a10c9; backdrop-filter:blur(3px); }
+  .deliver-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .deliver-head small { color:var(--muted); font:600 9px system-ui; letter-spacing:.15em; }
+  .deliver-head h2 { margin:3px 0 8px; font-size:15px; }
+  .deliver-head button { width:30px; height:30px; font-size:20px; }
+  .deliver-dialog p { color:#f1d3a6; font-weight:700; font-size:13px; }
+  .deliver-dialog label { margin-top:12px; }
+  .deliver-dialog select { width:100%; margin:5px 0 8px; }
+  .deliver-dialog small { display:block; color:var(--muted); font-size:10px; line-height:1.5; }
+  .deliver-actions { display:flex; justify-content:flex-end; gap:7px; margin-top:15px; }
 </style>
 </head>
 <body>
@@ -105,6 +116,13 @@
             <div><label>Quantidade</label><input id="f-qtd" type="number" min="1" step="1" value="1"></div>
             <div><label>Peso</label><input id="f-peso" type="number" min="0" step="0.5" value="1"></div>
           </div>
+          <label>Espaço ocupado na mochila</label>
+          <div class="linha">
+            <div><label>Largura (quadrados)</label><input id="f-inv-w" type="number" min="1" max="16" step="1" value="1"></div>
+            <div><label>Altura (quadrados)</label><input id="f-inv-h" type="number" min="1" max="16" step="1" value="1"></div>
+          </div>
+          <label style="display:flex;gap:8px;align-items:center;text-transform:none"><input id="f-inv-rotate" type="checkbox" checked style="width:auto"> Permitir girar o item na mochila</label>
+          <small class="dica">Essas dimensões serão usadas pela extensão Backpack para validar o espaço ocupado pelo objeto.</small>
           <label>Campos personalizados (opcionais)</label>
           <div id="campos"></div>
           <div class="chips" id="chips"></div>
@@ -164,11 +182,19 @@
   </div>
 
 </div>
+<dialog id="deliver-dialog" class="deliver-dialog">
+  <div class="deliver-head"><div><small>BACKPACK</small><h2>Enviar item ao inventário</h2></div><button type="button" id="deliver-close" aria-label="Fechar">×</button></div>
+  <p id="deliver-item-name"></p>
+  <label for="deliver-player">Jogador destinatário</label>
+  <select id="deliver-player"></select>
+  <small>O jogador precisa estar conectado à mesa e com a extensão Backpack habilitada.</small>
+  <div class="deliver-actions"><button type="button" id="deliver-cancel">Cancelar</button><button type="button" class="p" id="deliver-confirm">Enviar item</button></div>
+</dialog>
 <div id="toast"></div>
 
 <script type="module">
 import OBR, { buildImageUpload, buildImage } from "https://esm.sh/@owlbear-rodeo/sdk@3";
-import { BASE, K_LISTA, CH_ANUNCIO, MODAL_ANUNCIO, K_PERS, K_TEMA, FONTES, MOLDURAS, TAMANHOS, ALINHAR, TEMAS, limparTema, temaDiff, CFG_PADRAO,
+import { BASE, K_LISTA, CH_ANUNCIO, CH_BACKPACK_DELIVERY, MODAL_ANUNCIO, K_PERS, K_TEMA, FONTES, MOLDURAS, TAMANHOS, ALINHAR, TEMAS, limparTema, temaDiff, CFG_PADRAO,
   migrarItem, limparCampos, metaTexto, detalhesHTML, novoId, sanitize, copiarRico, copiarTexto } from "./shared.js";
 
 const LS = "inventario:banco:v1", LSC = "inventario:cfg:v1", LIMITE = 15000;
@@ -232,7 +258,7 @@ const salvarBanco = () => { try { localStorage.setItem(LS, JSON.stringify(banco)
 const salvarCfgLocal = () => { try { localStorage.setItem(LSC, JSON.stringify(cfg)); } catch (e) {} };
 let lista = [], metaSala = {}, amb = {};
 const getAmb = () => isGM ? { tema: cfg.tema, dur: cfg.duracao } : amb;
-let isGM = false, editandoId = null, imgAtual = "";
+let isGM = false, editandoId = null, imgAtual = "", itemParaEntregar = null;
 const lerMeta = () => { lista = metaSala[K_LISTA] || []; amb = metaSala[K_TEMA] || {}; };
 
 /* ---------- dados da sala (limite total de ~16 kB para TODAS as extensões) ---------- */
@@ -331,12 +357,14 @@ function renderBanco() {
   if (!itens.length) { box.append(h("div", { class: "vazio" }, banco.length ? "Nenhum item encontrado." : "Nenhum item ainda. Clique em “+ Novo item”.")); return; }
   for (const it of itens) {
     const naLista = lista.some(l => l.id === it.id);
-    const linha = [metaTexto(it), resumoCampos(it), it.secreto ? "🔒 secreto" : "", it.notas ? "📝 " + it.notas : ""].filter(Boolean).join(" · ");
+    const dimensao = (it.inventoryWidth || 1) + "×" + (it.inventoryHeight || 1) + " mochila";
+    const linha = [metaTexto(it), dimensao, resumoCampos(it), it.secreto ? "🔒 secreto" : "", it.notas ? "📝 " + it.notas : ""].filter(Boolean).join(" · ");
     box.append(h("div", { class: "item", style: "border-left:4px solid " + corDoItem(it) },
       thumb(it.img, () => verLocal(it), it.icone),
       h("div", { class: "info" }, h("b", {}, it.nome), h("small", {}, linha)),
       h("div", { class: "acoes" },
         btn("Anunciar", "p", () => anunciar(it)),
+        btn("Enviar à mochila", "p", () => { void abrirEntrega(it); }),
         btn(naLista ? "Nos achados ✓" : "Registrar nos achados", naLista ? "on" : "", () => alternarLista(it)),
         btn("Token", "", () => virarToken(it)),
         btn("Duplicar", "", () => abrirForm(it, true)),
@@ -450,6 +478,50 @@ function preencherSelTema(valor) {
 const temaPorValor = v => v.startsWith("t:") ? TEMAS[v.slice(2)] : v.startsWith("s:") ? (cfg.temas || {})[v.slice(2)] : null;
 
 // copia = true → abre um item NOVO (id novo) já preenchido com os dados do original
+async function abrirEntrega(it) {
+  if (!isGM) return;
+  try {
+    const jogadores = (await OBR.party.getPlayers()).filter(p => p.role === "PLAYER");
+    if (!jogadores.length) { toast("Não há jogadores conectados à mesa."); return; }
+    const select = $("#deliver-player");
+    select.innerHTML = "";
+    jogadores.forEach(p => {
+      const option = document.createElement("option");
+      option.value = p.id;
+      option.textContent = p.name || ("Jogador " + p.id.slice(0, 8));
+      select.append(option);
+    });
+    itemParaEntregar = it;
+    $("#deliver-item-name").textContent = it.nome + " · " + (it.inventoryWidth || 1) + "×" + (it.inventoryHeight || 1);
+    $("#deliver-dialog").showModal();
+  } catch (error) {
+    console.error("Inventário do Mestre: não foi possível listar jogadores.", error);
+    toast("Não consegui carregar os jogadores conectados.");
+  }
+}
+
+async function confirmarEntregaMochila() {
+  if (!isGM || !itemParaEntregar) return;
+  const targetPlayerId = $("#deliver-player").value;
+  if (!targetPlayerId) { toast("Escolha um jogador."); return; }
+  const it = itemParaEntregar;
+  const payload = {
+    id:it.id, nome:it.nome, descricao:it.descricao || "", img:it.img || "", icone:it.icone || "◆",
+    width:Math.max(1, Math.min(16, Number(it.inventoryWidth) || 1)),
+    height:Math.max(1, Math.min(16, Number(it.inventoryHeight) || 1)),
+    allowRotation:it.inventoryAllowRotation !== false, qtd:it.qtd || 1
+  };
+  try {
+    await OBR.broadcast.sendMessage(CH_BACKPACK_DELIVERY, { targetPlayerId, item:payload }, { destination:"ALL" });
+    $("#deliver-dialog").close();
+    toast("Item enviado para o inventário do jogador.");
+    itemParaEntregar = null;
+  } catch (error) {
+    console.error("Inventário do Mestre: falha na entrega.", error);
+    toast("Não foi possível enviar o item. Verifique se Backpack está habilitada na mesa.");
+  }
+}
+
 function abrirForm(it, copia = false) {
   editandoId = it && !copia ? it.id : null;
   $("#form-titulo").textContent = copia ? "Duplicar item" : it ? "Editar item" : "Novo item";
@@ -458,6 +530,9 @@ function abrirForm(it, copia = false) {
   $("#desc-ed").innerHTML = it ? sanitize(it.descricao) : "";
   $("#f-qtd").value = it ? it.qtd || 1 : 1;
   $("#f-peso").value = it ? it.peso ?? 1 : 1;
+  $("#f-inv-w").value = it ? it.inventoryWidth || 1 : 1;
+  $("#f-inv-h").value = it ? it.inventoryHeight || 1 : 1;
+  $("#f-inv-rotate").checked = !it || it.inventoryAllowRotation !== false;
   $("#campos").innerHTML = ""; for (const [n, v] of (it?.campos || [])) $("#campos").append(linhaCampo(n, v));
   renderChips();
   $("#f-notas").value = it ? it.notas || "" : "";
@@ -477,6 +552,9 @@ function lerForm() {
     id: editandoId || novoId(), v: 2, nome: $("#f-nome").value.trim(),
     descricao: sanitize($("#desc-ed").innerHTML),
     qtd: Math.max(1, parseInt($("#f-qtd").value, 10) || 1), peso: Math.max(0, parseFloat($("#f-peso").value) || 0),
+    inventoryWidth:Math.max(1, Math.min(16, parseInt($("#f-inv-w").value, 10) || 1)),
+    inventoryHeight:Math.max(1, Math.min(16, parseInt($("#f-inv-h").value, 10) || 1)),
+    inventoryAllowRotation:$("#f-inv-rotate").checked,
     campos: lerCampos(), notas: $("#f-notas").value.trim(), secreto: $("#f-sec").checked, img: imgAtual
   };
   if (ant && ant.icone) item.icone = ant.icone;
@@ -589,6 +667,9 @@ $("#aba-banco").onclick = () => aba("banco");
 $("#aba-lista").onclick = () => aba("lista");
 $("#aba-cfg").onclick = () => aba("cfg");
 $("#novo").onclick = () => abrirForm(null);
+$("#deliver-confirm").onclick = () => { void confirmarEntregaMochila(); };
+$("#deliver-cancel").onclick = () => $("#deliver-dialog").close();
+$("#deliver-close").onclick = () => $("#deliver-dialog").close();
 $("#busca").oninput = renderBanco;
 $("#campo-add").onclick = () => addCampo();
 $("#f-tema").onchange = e => { const v = e.target.value; $("#f-tema-box").hidden = !v; const t = temaPorValor(v); if (t) edItem.set(t); };
