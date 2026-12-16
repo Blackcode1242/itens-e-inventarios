@@ -482,10 +482,13 @@ async function abrirEntrega(it) {
   if (!isGM) return;
   try {
     const jogadores = (await OBR.party.getPlayers()).filter(p => p.role === "PLAYER");
-    if (!jogadores.length) { toast("Não há jogadores conectados à mesa."); return; }
+    // The GM's own Backpack is also a valid delivery destination.
+    const ownId = await OBR.player.getId();
+    const ownName = await OBR.player.getName();
+    const destinos = [{ id: ownId, name: ownName, role: "GM" }, ...jogadores];
     const select = $("#deliver-player");
     select.innerHTML = "";
-    jogadores.forEach(p => {
+    destinos.forEach(p => {
       const option = document.createElement("option");
       option.value = p.id;
       option.textContent = p.name || ("Jogador " + p.id.slice(0, 8));
