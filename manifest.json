@@ -1,6 +1,6 @@
 {
   "name": "Inventário do Mestre",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "manifest_version": 1,
   "description": "Banco de itens do mestre (Créditos: @mestremxrpg).",
   "author": "Blackcode1242",
@@ -14,6 +14,9 @@
     "height": 600
   },
   "permissions": [
-    { "name": "clipboard-write", "reason": "Copiar o nome e a descrição do item" }
+    {
+      "name": "clipboard-write",
+      "reason": "Copiar o nome e a descrição do item"
+    }
   ]
 }
